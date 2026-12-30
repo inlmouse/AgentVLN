@@ -271,7 +271,6 @@ def build_training_arguments(config: VLNTrainConfig) -> TrainingArguments:
         adam_epsilon=config.adam_epsilon,
         max_grad_norm=config.max_grad_norm,
         lr_scheduler_type=config.lr_scheduler_type,
-        warmup_ratio=config.warmup_ratio,
         warmup_steps=config.warmup_steps,
         logging_steps=config.logging_steps,
         save_steps=config.save_steps,
@@ -286,7 +285,6 @@ def build_training_arguments(config: VLNTrainConfig) -> TrainingArguments:
         seed=config.seed,
         report_to=config.report_to,
         run_name=config.run_name,
-        save_safetensors=True,
         gradient_checkpointing_kwargs={"use_reentrant": False}
         if config.gradient_checkpointing
         else None,
@@ -302,6 +300,16 @@ def main():
     set_seed(config.seed)
     model, processor = setup_model_and_processor(config)
     train_dataset = setup_dataset(config)
+
+    if config.warmup_steps == 0 and config.warmup_ratio > 0:
+        world_size = int(os.environ.get("WORLD_SIZE", "1"))
+        global_batch = (config.per_device_train_batch_size
+                        * config.gradient_accumulation_steps * world_size)
+        est_total_steps = (len(train_dataset) * config.num_train_epochs) // max(global_batch, 1)
+        config.warmup_steps = int(config.warmup_ratio * est_total_steps)
+        logger.info(f"warmup_ratio={config.warmup_ratio} -> warmup_steps={config.warmup_steps} "
+                    f"(estimated total steps: {est_total_steps})")
+
     data_collator = VLNDataCollator(
         processor=processor,
         max_seq_length=config.max_seq_length,

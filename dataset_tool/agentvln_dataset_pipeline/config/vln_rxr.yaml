@@ -1,0 +1,60 @@
+defaults:
+  - /habitat: habitat_config_base
+  - /habitat/task: vln_r2r
+  - /habitat/simulator/sensor_setups@habitat.simulator.agents.main_agent: rgbd_agent
+  - /habitat/dataset: rxr_config_schema
+  - /habitat/task/lab_sensors:
+    - gps_sensor
+    - compass_sensor
+  - _self_
+
+habitat:
+  environment:
+    max_episode_steps: 500
+    iterator_options:
+      max_scene_repeat_steps: 50000
+      shuffle: False
+  simulator:
+    agents:
+      main_agent:
+        sim_sensors:
+          rgb_sensor:
+            width: 640
+            height: 480
+            hfov: 110
+          depth_sensor:
+            width: 640
+            height: 480
+            hfov: 110
+            min_depth: 0.0
+            max_depth: 10.0
+    forward_step_size: 0.25
+    turn_angle: 15
+    habitat_sim_v0:
+      gpu_device_id: 0
+  task:
+    measurements:
+      distance_to_goal:
+        type: DistanceToGoal
+        distance_to: POINT
+      success:
+        type: Success
+        success_distance: 3.0
+      spl:
+        type: SPL
+      oracle_success:
+        type: OracleSuccess
+      oracle_navigation_error:
+        type: OracleNavigationError
+
+  # NOTE: no dataset_config_schema default here on purpose — the structured
+  # DatasetConfig rejects the RxR-only keys (roles/languages). This plain
+  # node mirrors the schema fields and adds the RxR ones.
+  dataset:
+    type: RxR-VLN-CE-v1
+    split: train
+    data_path: "data/datasets/rxr/{split}/{split}_{role}.json.gz"
+    scenes_dir: "data/scene_datasets/"
+    content_scenes: ["*"]
+    roles: ["guide"]
+    languages: ["*"]

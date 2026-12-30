@@ -21,9 +21,10 @@ class VLNDataCollator:
         batch_attention_mask = []
         all_images = []
         all_image_grid_thw = []
+        batch_mm_token_type_ids = []
 
         for feature in features:
-            input_ids, labels, pixel_values, image_grid_thw = (
+            input_ids, labels, pixel_values, image_grid_thw, mm_token_type_ids = (
                 self._process_single_sample(feature)
             )
             batch_input_ids.append(input_ids)
@@ -35,6 +36,8 @@ class VLNDataCollator:
                 all_images.append(pixel_values)
             if image_grid_thw is not None:
                 all_image_grid_thw.append(image_grid_thw)
+            if mm_token_type_ids is not None:
+                batch_mm_token_type_ids.append(mm_token_type_ids)
         input_ids_padded = self._pad_sequence(
             batch_input_ids, self.tokenizer.pad_token_id
         )
@@ -50,6 +53,8 @@ class VLNDataCollator:
             batch["pixel_values"] = torch.cat(all_images, dim=0)
         if all_image_grid_thw:
             batch["image_grid_thw"] = torch.cat(all_image_grid_thw, dim=0)
+        if batch_mm_token_type_ids:
+            batch["mm_token_type_ids"] = self._pad_sequence(batch_mm_token_type_ids, 0)
 
         return batch
 
@@ -112,10 +117,13 @@ class VLNDataCollator:
         input_ids = inputs["input_ids"].squeeze(0)
         pixel_values = inputs.get("pixel_values", None)
         image_grid_thw = inputs.get("image_grid_thw", None)
+        mm_token_type_ids = inputs.get("mm_token_type_ids", None)
+        if mm_token_type_ids is not None:
+            mm_token_type_ids = mm_token_type_ids.squeeze(0)
 
         labels = self._build_labels(input_ids, text, response, trainable_ranges)
 
-        return input_ids, labels, pixel_values, image_grid_thw
+        return input_ids, labels, pixel_values, image_grid_thw, mm_token_type_ids
 
     def _build_content_parts(self, prompt: str, pil_images: List[Image.Image]) -> list:
         parts = []

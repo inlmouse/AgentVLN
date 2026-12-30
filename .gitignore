@@ -1,0 +1,22 @@
+# training / eval outputs
+output/
+output_v3/
+output_smoke/
+eval_results/
+wandb/
+
+# logs
+*.log
+
+# local environments
+.venv/
+
+# downloaded third-party tools
+download_mp.py
+
+# caches
+__pycache__/
+*.pyc
+.cache/
+agentvln.egg-info/
+flash_attn-*.whl

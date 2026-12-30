@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentvln"
+version = "0.1.0"
+description = "AgentVLN: Towards Agentic Vision-and-Language Navigation (ECCV 2026)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    # --- Training (agentvln/train, agentvln/datasets) ---
+    "torch>=2.4",
+    # Qwen3-VL support and transformers.utils.import_utils.check_torch_load_is_safe
+    # (monkey-patched in train_vln.py) require a recent transformers.
+    "transformers>=4.57.0",
+    "accelerate>=1.0",        # required by HF Trainer
+    "numpy",
+    "Pillow",
+    "lmdb",                   # LMDB image stores (exploration_data.json + <scene_id>.lmdb)
+    "opencv-python",          # cv2: video frames (llava_video_dataset), LMDB decoding
+    "PyYAML",
+]
+
+[project.optional-dependencies]
+# Default attn_implementation="flash_attention_2". Build is platform/CUDA-specific;
+# install a prebuilt wheel matching your torch/CUDA if pip build fails.
+flash = ["flash-attn>=2.6"]
+# Only needed when passing --deepspeed ds_config.json
+deepspeed = ["deepspeed>=0.14"]
+# Simulation stack: dataset generation (dataset_tool/) and Habitat evaluation
+# (agentvln/eval). habitat-sim (with its `magnum` bindings) is NOT on PyPI —
+# install it separately, e.g. `conda install -c aihabitat habitat-sim` (headless
+# variant: habitat-sim-headless) or the official nightly wheels, AFTER installing
+# habitat-lab.
+sim = [
+    "habitat-lab>=0.3.0",
+    "numba",                # njit-accelerated exploration-target generation
+    "networkx",             # top-down map graph operations
+    "omegaconf",            # habitat config composition
+]
+dev = [
+    "matplotlib",           # only used by vendored ROS2 log plotting tools
+]
+
+# NOTE: the VLN-CE R2R/RxR datasets and Matterport3D scenes must be obtained
+# separately (see habitat-lab docs); they are data, not Python dependencies.
+# The ROS 2 packages under skill_library/third_party/ are built with
+# colcon/catkin in a ROS 2 workspace and are out of scope for this file.
+
+[tool.setuptools.packages.find]
+include = ["agentvln*"]
+namespaces = true
+
+
+[[tool.uv.index]]
+url = "http://mirrors.aliyun.com/pypi/simple"
+name = "aliyun"

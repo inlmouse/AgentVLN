@@ -47,7 +47,7 @@ class VLNTrainConfig:
     remove_unused_columns: bool = False
     deepspeed: Optional[str] = None  
     local_rank: int = -1
-    report_to: str = "wandb" 
+    report_to: str = "none" 
     run_name: Optional[str] = None  
     
     max_history_frames: int = 8

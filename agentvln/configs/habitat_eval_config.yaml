@@ -30,14 +30,14 @@ trajectory:
 
 dataset:
   type: "R2R"  # "R2R" or "RxR"
-  data_path: "/path/to/r2r.json.gz"
-  scenes_dir: "/path/to/scene_datasets"
-  split: ""
+  data_path: "/LocateAnythingData/VLN/datasets/R2R_VLNCE_v1-3_preprocessed/val_unseen/val_unseen.json.gz"
+  scenes_dir: "/LocateAnythingData/VLN/scene_datasets"
+  split: "val_unseen"
 
 model:
-  model_name_or_path: "/path/to/checkpoint"
+  model_name_or_path: "/research/AgentVLN/output_v3"
   trust_remote_code: true
-  attn_implementation: "flash_attention_2"
+  attn_implementation: "sdpa"
   torch_dtype: "bfloat16"
   max_new_tokens: 128
   image_min_pixels: 200704  

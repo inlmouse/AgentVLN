@@ -310,9 +310,16 @@ def setup_habitat_env(
     config: Dict[str, Any], config_source: Optional[str] = None
 ):
     from agentvln.habitat_extensions import measures as _measures  # noqa: F401
+    from agentvln.habitat_extensions import (  # noqa: F401  (registers RxR-VLN-CE-v1)
+        rxr_dataset as _rxr_dataset,
+    )
     from habitat import Env
 
-    from habitat_baselines.config.default import get_config
+    # NOTE: use habitat-lab's own get_config instead of habitat_baselines'.
+    # Importing habitat_baselines loads a second statically-linked LLVM copy
+    # which aborts habitat-sim's GL context init ("Option 'default' already
+    # exists"). The habitat config here does not need baselines nodes.
+    from habitat.config.default import get_config
     from agentvln.eval.habitat_utils.config_utils import (
         apply_exploration_overrides,
         print_override_report,
