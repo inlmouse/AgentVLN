@@ -59,7 +59,12 @@ This repository is a reproduction of the official [AgentVLN](https://github.com/
 | Official legacy data (our run) | ≈0 (never stops) | ≈0 | – | 40%+ |
 | **This fork's data + model** | **26.9%** | **23.6%** | **7.33 m** | 40.1% |
 
-Stop-related failures drop from ~100% to **0.4%** of episodes; the remaining gap to the paper's reported numbers comes from navigation policy quality (the authors' QD-PCoT data-generation strategy is not yet open-sourced).
+Stop-related failures drop from ~100% to **0.4%** of episodes. The remaining gap to the paper's reported numbers (SR 67.2 on R2R-CE) comes from four reproduction-relevant differences, which we document here for completeness:
+
+1. **Base-model inconsistency in the official release**: the officially released code defaults to `Qwen/Qwen3-VL-2B` (`agentvln/train/train_config.py`), while the paper (§4.2, §4.4) states AgentVLN uses **Qwen2.5-VL-3B** — the released code and the paper do not match. We trained the code-default Qwen3-VL-2B.
+2. **Training-config differences**: the paper freezes both the vision encoder *and* the multimodal projector with batch size 128; the released config freezes only the vision encoder and we trained with batch size 64.
+3. **QD-PCoT data is not open-sourced**: the paper's query-driven perceptual CoT supervision (a large ablation contributor) is absent from the released dataset and pipeline.
+4. **Co-training data**: the paper additionally mixes LLaVA-Video-178K; the released training entry point supports it but we did not use it.
 
 ##
 
